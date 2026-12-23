@@ -24,31 +24,20 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Free disk space
+      - name: Check disk & configure swap
         run: |
-          echo "=== Disk before cleanup ==="
           df -h
-          sudo rm -rf /usr/share/dotnet \
-                      /usr/local/lib/android \
-                      /opt/ghc \
-                      /opt/hostedtoolcache/CodeQL \
-                      /usr/local/share/boost \
-                      /usr/local/share/chromium \
-                      /usr/local/graalvm \
-                      /usr/local/.ghcup \
-                      /usr/local/julia* \
-                      /usr/share/swift
-          sudo docker image prune --all --force || true
-          sudo apt-get clean
-          echo "=== Disk after cleanup ==="
-          df -h
-
-      - name: Configure swap (8 GiB)
-        run: |
-          sudo fallocate -l 8G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          echo "=== Swap before ==="
+          free -h
+          swapon --show || true
+          SWAP_MB=$(free -m | awk '/^Swap:/ {print $2}')
+          if [ "${SWAP_MB:-0}" -lt 8000 ]; then
+            sudo fallocate -l 8G /swapfile_twrp
+            sudo chmod 600 /swapfile_twrp
+            sudo mkswap /swapfile_twrp
+            sudo swapon /swapfile_twrp
+          fi
+          echo "=== Swap after ==="
           free -h
 
       - name: Install build dependencies
