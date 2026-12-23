@@ -1,0 +1,39 @@
+# TWRP partition flags for Samsung Galaxy M12 (SM-M127F / m12 / exynos850)
+# Merged after recovery.fstab; provides backup, image flashing, and Samsung-specific entries.
+# All block paths and sizes verified against M12_EUR_OPEN.pit.
+#
+# <mount_point>   <fstype>   <device>                                    <device2>                  <flags>
+
+# Core boot / recovery / cache / misc
+/boot             emmc       /dev/block/by-name/boot                                                flags=display="Boot";backup=1;flashimg=1
+/recovery         emmc       /dev/block/by-name/recovery                                            flags=display="Recovery";backup=1;flashimg=1
+/cache            ext4       /dev/block/by-name/cache                                               flags=display="Cache";wipeingui
+/misc             emmc       /dev/block/by-name/misc                                                flags=display="Misc"
+
+# Dynamic partition super & individual mapped images (flashable)
+/super_image      emmc       /dev/block/by-name/super                                               flags=display="Super";backup=1;flashimg=1
+/system_image     emmc       /dev/block/mapper/system                                               flags=display="System Image";backup=0;flashimg=1
+/vendor_image     emmc       /dev/block/mapper/vendor                                               flags=display="Vendor Image";backup=0;flashimg=1
+/product_image    emmc       /dev/block/mapper/product                                              flags=display="Product Image";backup=0;flashimg=1
+/odm_image        emmc       /dev/block/mapper/odm                                                  flags=display="ODM Image";backup=0;flashimg=1
+
+# Samsung EFS & CSC partitions
+/efs              ext4       /dev/block/by-name/efs                                                 flags=display="EFS";backup=1
+/sec_efs          ext4       /dev/block/by-name/sec_efs                                             flags=display="SEC_EFS";backup=1
+/prism            ext4       /dev/block/by-name/prism                                               flags=display="Prism";backup=1;wipeingui
+/prism_image      emmc       /dev/block/by-name/prism                                               flags=display="Prism Image";backup=0;flashimg=1
+/optics           ext4       /dev/block/by-name/optics                                              flags=display="Optics";backup=1;wipeingui
+/optics_image     emmc       /dev/block/by-name/optics                                              flags=display="Optics Image";backup=0;flashimg=1
+
+# Radio / Firmware / Verified Boot / Bootloader parameters
+/modem            emmc       /dev/block/by-name/radio                                               flags=display="Modem";backup=1;flashimg=1
+/dtb              emmc       /dev/block/by-name/dtb                                                 flags=display="DTB";backup=1;flashimg=1
+/dtbo             emmc       /dev/block/by-name/dtbo                                                flags=display="DTBO";backup=1;flashimg=1
+/vbmeta           emmc       /dev/block/by-name/vbmeta                                              flags=display="VBMeta";backup=1;flashimg=1
+/vbmeta_system    emmc       /dev/block/by-name/vbmeta_system                                       flags=display="VBMeta System";backup=1;flashimg=1
+/up_param         emmc       /dev/block/by-name/up_param                                            flags=display="UP_PARAM";backup=1;flashimg=1
+/param            emmc       /dev/block/by-name/param                                               flags=display="PARAM";backup=1;flashimg=1
+
+# Removable storage (dwmmc2@13500000 -> mmcblk1, USB OTG -> sda)
+/external_sd      vfat       /dev/block/mmcblk1p1                        /dev/block/mmcblk1         flags=display="MicroSD Card";storage;wipeingui;removable
+/usb_otg          vfat       /dev/block/sda1                             /dev/block/sda             flags=display="USB-OTG";storage;wipeingui;removable

@@ -1,0 +1,29 @@
+#
+# System properties for TWRP on Samsung Galaxy M12 (SM-M127F / m12)
+# Derived from stock Android 13 firmware M127FXXS9DXJ1
+#
+
+# Hardware / SoC
+ro.soc.manufacturer=Samsung
+ro.soc.model=Exynos 850
+ro.hardware.chipname=exynos850
+ro.hardware.egl=mali
+ro.hardware.vulkan=mali
+ro.sf.lcd_density=300
+debug.slsi_platform=1
+
+# Partitions / Update mode
+ro.boot.dynamic_partitions=true
+ro.build.ab_update=false
+
+# USB / ADB (ConfigFS DWC3 controller verified from DTB/fstab)
+ro.adb.secure=0
+sys.usb.configfs=1
+sys.usb.controller=13600000.dwc3
+persist.sys.usb.config=mtp,adb
+dev.usbsetting.embedded=on
+
+# Encryption reference (disabled for non-FBE build; uncomment when adding FBEv2 blobs)
+# ro.crypto.volume.filenames_mode=aes-256-cts
+# ro.hardware.keystore=mdfpp
+# ro.hardware.keystore_desede=true

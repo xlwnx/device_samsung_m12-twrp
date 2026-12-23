@@ -1,0 +1,28 @@
+# Android fstab file for Samsung Galaxy M12 (SM-M127F / m12 / exynos850)
+# Based on stock Android 13 M127FXXS9DXJ1 boot/recovery fstabs & super.img LpMetadata.
+# Dynamic partition group: group_basic (6014631936 B) inside super (6018826240 B).
+#
+#<src>                                  <mnt_point>   <type>  <mnt_flags and options>                                                                                                       <fs_mgr_flags>
+
+# Logical dynamic partitions (verified in super.img LpMetadata)
+system                                  /system       ext4    ro,barrier=1,discard                                                                                                          wait,logical,first_stage_mount
+vendor                                  /vendor       ext4    ro,barrier=1,discard                                                                                                          wait,logical,first_stage_mount
+product                                 /product      ext4    ro,barrier=1,discard                                                                                                          wait,logical,first_stage_mount
+odm                                     /odm          ext4    ro,barrier=1,discard                                                                                                          wait,logical,first_stage_mount
+
+# Physical core partitions (eMMC 12100000.dwmmc0)
+/dev/block/by-name/boot                 /boot         emmc    defaults                                                                                                                      defaults
+/dev/block/by-name/recovery             /recovery     emmc    defaults                                                                                                                      defaults
+/dev/block/by-name/metadata             /metadata     ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic,sync                                  wait,first_stage_mount,formattable,check
+/dev/block/by-name/cache                /cache        ext4    noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic                                       wait,check,formattable
+/dev/block/by-name/misc                 /misc         emmc    defaults                                                                                                                      defaults,first_stage_mount
+
+# Userdata (F2FS with fscompress support in kernel; FBEv2 flags disabled for non-FBE build)
+# Stock encrypted flags for future FBEv2 enablement:
+#   inlinecrypt ... latemount,wait,check,quota,reservedsize=128M,fileencryption=aes-256-xts:aes-256-cts:v2,checkpoint=fs,fscompress,keydirectory=/metadata/vold/metadata_encryption
+/dev/block/by-name/userdata             /data         f2fs    noatime,nosuid,nodev,discard,usrquota,grpquota,fsync_mode=nobarrier,reserve_root=32768,resgid=5678                           latemount,wait,check,quota,reservedsize=128M,formattable,checkpoint=fs,fscompress
+
+# Removable storage (VOLD)
+/devices/platform/13500000.dwmmc2/mmc_host*          auto  auto  defaults  voldmanaged=sdcard1:auto
+/devices/platform/13600000.usb*                      auto  vfat  defaults  voldmanaged=usb1:auto
+/devices/platform/13600000.usb/13600000.dwc3*        auto  vfat  defaults  voldmanaged=usb2:auto
