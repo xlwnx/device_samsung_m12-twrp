@@ -1,0 +1,139 @@
+name: Build TWRP 12.1 (m12)
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish recovery.img and Odin .tar to GitHub Releases"
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: "Release tag (used only when create_release is true)"
+        required: false
+        default: "twrp-12.1-m12"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build recovery.img
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Free disk space
+        run: |
+          echo "=== Disk before cleanup ==="
+          df -h
+          sudo rm -rf /usr/share/dotnet \
+                      /usr/local/lib/android \
+                      /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost \
+                      /usr/local/share/chromium \
+                      /usr/local/graalvm \
+                      /usr/local/.ghcup \
+                      /usr/local/julia* \
+                      /usr/share/swift
+          sudo docker image prune --all --force || true
+          sudo apt-get clean
+          echo "=== Disk after cleanup ==="
+          df -h
+
+      - name: Configure swap (8 GiB)
+        run: |
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf \
+            imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev \
+            libelf-dev liblz4-tool libncurses5 libncurses5-dev \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop \
+            pngcrush python3 python-is-python3 rsync schedtool \
+            squashfs-tools xsltproc zip zlib1g-dev
+
+      - name: Install repo tool & configure git
+        run: |
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod a+rx /usr/local/bin/repo
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: twrp/device/samsung/m12
+
+      - name: Sync TWRP 12.1 minimal manifest
+        working-directory: twrp
+        run: |
+          repo init --depth=1 \
+            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git \
+            -b twrp-12.1
+          repo sync -c -j"$(nproc --all)" \
+            --force-sync --no-clone-bundle --no-tags --optimized-fetch
+          df -h
+
+      - name: Build recovery image
+        working-directory: twrp
+        run: |
+          set -euo pipefail
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          set +u
+          source build/envsetup.sh
+          lunch twrp_m12-eng
+          set -u
+          mka -j"$(nproc --all)" recoveryimage
+
+      - name: Verify size and package Odin tar
+        working-directory: twrp
+        run: |
+          set -euo pipefail
+          OUT_IMG="out/target/product/m12/recovery.img"
+          MAX_BYTES=55574528
+          test -f "$OUT_IMG"
+          IMG_BYTES=$(stat -c%s "$OUT_IMG")
+          echo "recovery.img size: ${IMG_BYTES} bytes (limit: ${MAX_BYTES} bytes / 53 MiB)"
+          if [ "$IMG_BYTES" -gt "$MAX_BYTES" ]; then
+            echo "::error::recovery.img exceeds 53 MiB partition limit!"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$OUT_IMG" dist/recovery.img
+          (cd dist && tar -H ustar -c recovery.img > twrp_m12.tar && sha256sum recovery.img twrp_m12.tar > SHA256SUMS.txt)
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-m12-recovery
+          path: twrp/dist/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (optional)
+        if: ${{ inputs.create_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}-${{ github.run_number }}
+          name: TWRP 12.1 for SM-M127F (build #${{ github.run_number }})
+          body: |
+            Automated TWRP 12.1 build from commit `${{ github.sha }}`.
+            Flash `twrp_m12.tar` via Odin together with `vbmeta_disabled.tar` on an unlocked bootloader.
+          files: |
+            twrp/dist/recovery.img
+            twrp/dist/twrp_m12.tar
+            twrp/dist/SHA256SUMS.txt
