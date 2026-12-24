@@ -74,12 +74,17 @@ jobs:
             --force-sync --no-clone-bundle --no-tags --optimized-fetch
           df -h
 
+      - name: Apply m12 recovery patches (SELinux permissive, RGBA_8888, stock cgroups)
+        working-directory: twrp
+        run: bash device/samsung/m12/patches/apply_patches.sh "$PWD"
+
       - name: Build recovery image
         working-directory: twrp
         run: |
           set -eo pipefail
           export ALLOW_MISSING_DEPENDENCIES=true
           export LC_ALL=C
+          export GZIP=-9
           source build/envsetup.sh
           lunch twrp_m12-eng
           mka -j"$(nproc --all)" recoveryimage
@@ -118,8 +123,11 @@ jobs:
           tag_name: ${{ inputs.release_tag }}-${{ github.run_number }}
           name: TWRP 12.1 for SM-M127F (build #${{ github.run_number }})
           body: |
-            Automated TWRP 12.1 build from commit `${{ github.sha }}`.
-            Flash `twrp_m12.tar` via Odin together with `vbmeta_disabled.tar` on an unlocked bootloader.
+            Automated **TWRP 12.1 (`twrp_m12-eng`)** build for **Samsung Galaxy M12 (`SM-M127F` / Exynos 850)** from commit `${{ github.sha }}`.
+
+            - Includes `patches/apply_patches.sh` (SELinux permissive for `sboot`, `RGBA_8888` blue UI fix for `decon_f`, stock `cgroups.json`).
+            - Flash `twrp_m12.tar` in Odin3 **AP** together with `vbmeta_disabled.tar` (`--flags 3`) with **Auto Reboot unchecked**.
+            - See [README.md](https://github.com/xlwnx/device_samsung_m12-twrp#flashing-with-odin) for full instructions.
           files: |
             twrp/dist/recovery.img
             twrp/dist/twrp_m12.tar

@@ -1,7 +1,0 @@
-on init
-    # Unlink /efs -> /mnt/vendor/efs symlink and provide mount points for EFS partitions
-    rm /efs
-    mkdir /efs
-    mkdir /sec_efs
-    mkdir /prism
-    mkdir /optics

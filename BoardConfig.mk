@@ -105,14 +105,14 @@ BOARD_GROUP_BASIC_PARTITION_LIST := system vendor product odm
 
 # Recovery
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
-TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+# Note: Exynos 850 decon_f reports R=16,G=8,B=0 but actually scans out RGBX byte order.
+# Paired with the graphics_fbdev.cpp patch in .github/workflows/build-twrp.yml so TWRP renders true blue (#0090CA).
+TARGET_RECOVERY_PIXEL_FORMAT := RGBA_8888
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
-# Ramdisk compression (kernel has CONFIG_RD_LZMA=y; required to fit within 53 MiB RECOVERY partition)
-LZMA_RAMDISK_TARGETS := recovery
-BOARD_RAMDISK_USE_LZMA := true
+# Ramdisk compression (standard gzip fits within 53 MiB RECOVERY once optional tools are excluded)
 
 # Verified Boot (AVB 1.0, matched to stock vbmeta.img chain for recovery)
 # Stock recovery chain: SHA256_RSA4096, rollback_index=0, rollback_index_location=6
@@ -132,16 +132,18 @@ PLATFORM_VERSION := 16.1.0
 # TWRP Configuration
 TW_THEME := portrait_hdpi
 TW_STATUS_ICONS_ALIGN := center
-# Uncomment and tune if the Infinity-V waterdrop notch overlaps the status bar:
-# TW_Y_OFFSET := 56
-# TW_H_OFFSET := -56
+# Shift clock neatly between "CPU: XX C" (virt x=39..222) and the Infinity-V waterdrop notch (verified live)
+TW_CUSTOM_CLOCK_POS := 255
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel/brightness"
-TW_MAX_BRIGHTNESS := 255
+TW_MAX_BRIGHTNESS := 306
 TW_DEFAULT_BRIGHTNESS := 120
+TW_USE_LEGACY_BATTERY_SERVICES := true
+TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_USE_NEW_MINADBD := true
+TW_EXCLUDE_DEFAULT_USB_INIT := true
 TW_NO_REBOOT_BOOTLOADER := true
 TW_HAS_DOWNLOAD_MODE := true
 TW_INCLUDE_FASTBOOTD := true
@@ -153,9 +155,14 @@ TW_INCLUDE_NTFS_3G := true
 # Kernel uses Samsung SDFAT_FS (no mainline EXFAT_FS), so FUSE exFAT is required
 TW_INCLUDE_FUSE_EXFAT := true
 
-# Keep recovery image comfortably under the 53 MiB (55,574,528 B) limit
+# Keep recovery image comfortably under the 53 MiB (55,574,528 B) limit with gzip
+# Note: tzdata, res/images, and magiskboot (repacktools) are kept!
 TW_EXCLUDE_APEX := true
 TW_EXCLUDE_TWRPAPP := true
+TW_EXCLUDE_BASH := true
+TW_EXCLUDE_NANO := true
+TW_EXCLUDE_PYTHON := true
+TW_EXCLUDE_SUPERSU := true
 TW_EXTRA_LANGUAGES := false
 
 # Debugging

@@ -10,20 +10,20 @@
 /cache            ext4       /dev/block/by-name/cache                                               flags=display="Cache";wipeingui
 /misc             emmc       /dev/block/by-name/misc                                                flags=display="Misc"
 
-# Dynamic partition super & individual mapped images (flashable)
-/super_image      emmc       /dev/block/by-name/super                                               flags=display="Super";backup=1;flashimg=1
-/system_image     emmc       /dev/block/mapper/system                                               flags=display="System Image";backup=0;flashimg=1
-/vendor_image     emmc       /dev/block/mapper/vendor                                               flags=display="Vendor Image";backup=0;flashimg=1
-/product_image    emmc       /dev/block/mapper/product                                              flags=display="Product Image";backup=0;flashimg=1
-/odm_image        emmc       /dev/block/mapper/odm                                                  flags=display="ODM Image";backup=0;flashimg=1
+# Dynamic partition individual mapped images (backupable & flashable)
+# Note: TWRP 12.1 auto-creates the /super backup/flash entry, so /super_image is omitted to avoid duplicates.
+/system_image     emmc       /dev/block/mapper/system                                               flags=display="System Image";backup=1;flashimg=1
+/vendor_image     emmc       /dev/block/mapper/vendor                                               flags=display="Vendor Image";backup=1;flashimg=1
+/product_image    emmc       /dev/block/mapper/product                                              flags=display="Product Image";backup=1;flashimg=1
+/odm_image        emmc       /dev/block/mapper/odm                                                  flags=display="ODM Image";backup=1;flashimg=1
 
 # Samsung EFS & CSC partitions
 /efs              ext4       /dev/block/by-name/efs                                                 flags=display="EFS";backup=1
 /sec_efs          ext4       /dev/block/by-name/sec_efs                                             flags=display="SEC_EFS";backup=1
 /prism            ext4       /dev/block/by-name/prism                                               flags=display="Prism";backup=1;wipeingui
-/prism_image      emmc       /dev/block/by-name/prism                                               flags=display="Prism Image";backup=0;flashimg=1
+/prism_image      emmc       /dev/block/by-name/prism                                               flags=display="Prism Image";backup=1;flashimg=1
 /optics           ext4       /dev/block/by-name/optics                                              flags=display="Optics";backup=1;wipeingui
-/optics_image     emmc       /dev/block/by-name/optics                                              flags=display="Optics Image";backup=0;flashimg=1
+/optics_image     emmc       /dev/block/by-name/optics                                              flags=display="Optics Image";backup=1;flashimg=1
 
 # Radio / Firmware / Verified Boot / Bootloader parameters
 /modem            emmc       /dev/block/by-name/radio                                               flags=display="Modem";backup=1;flashimg=1

@@ -1,3 +1,5 @@
 * text=auto eol=lf
+*.sh text eol=lf
 prebuilt/* binary
+prebuilt/cgroups.json text eol=lf
 *.img binary

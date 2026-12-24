@@ -16,8 +16,12 @@ debug.slsi_platform=1
 ro.boot.dynamic_partitions=true
 ro.build.ab_update=false
 
-# USB / ADB (ConfigFS DWC3 controller verified from DTB/fstab)
+# USB / ADB (ConfigFS DWC3 controller verified from DTB/fstab & live device)
 ro.adb.secure=0
+ro.boot.usbcontroller=13600000.dwc3
+ro.boot.boot_devices=12100000.dwmmc0
+ro.product.manufacturer=samsung
+ro.product.model=SM-M127F
 sys.usb.configfs=1
 sys.usb.controller=13600000.dwc3
 persist.sys.usb.config=mtp,adb
